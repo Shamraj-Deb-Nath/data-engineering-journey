@@ -1,4 +1,3 @@
-cat > week-04/README.md << 'MDEOF'
 # সপ্তাহ ৪ — Dictionary, CSV, JSON
 
 ## ১. কোন লেভেল পর্যন্ত করেছি
@@ -17,4 +16,5 @@ cat > week-04/README.md << 'MDEOF'
 
 CSV-তে সব ঘর text, তাই `amount` পড়ে এলে string হয় আর `float()` করতে হয়।
 JSON সংখ্যা আর text-এর ধরন মনে রাখে, তাই `json.load()` সরাসরি `float` ফেরত দেয়।
-MDEOF
+
+
