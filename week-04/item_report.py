@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
-import csv
-import json
+"""লেভেল ১ — পণ্য ধরে হিসাব।
+
+চালানো: python3 week-04/item_report.py
+to_csv.py আর to_json.py এই ফাইল থেকে level_1() ব্যবহার করে।
+"""
+
 import os
 
 import sales_tools
@@ -35,7 +39,6 @@ def totals_by(records, key):
     return totals, counts
 
 
-# ========== লেভেল ১ ==========
 def level_1():
     with open(PATH, encoding="utf-8") as fh:
         lines = fh.read().strip().split("\n")
@@ -66,102 +69,8 @@ def level_1():
     print(f"সবচেয়ে বেশি বিক্রি: {best} — {sales_tools.taka(totals[best])} ({counts[best]}টা অর্ডার)")
     print()
 
-    return records, totals, counts
-
-
-
-# ========== লেভেল ২ ==========
-def level_2(records, totals, counts):
-    os.makedirs(OUTDIR, exist_ok=True)
-    clean = os.path.join(OUTDIR, "sales_week2_clean.csv")
-    summary = os.path.join(OUTDIR, "item_summary.csv")
-
-    columns = ["order_id", "order_date", "customer_name", "item_name",
-               "quantity", "amount", "payment", "status"]
-
-    with open(clean, "w", newline="", encoding="utf-8") as fh:
-        writer = csv.DictWriter(fh, fieldnames=columns)
-        writer.writeheader()
-        writer.writerows(records)
-
-    with open(summary, "w", newline="", encoding="utf-8") as fh:
-        writer = csv.DictWriter(fh, fieldnames=["item_name", "orders", "total_amount"])
-        writer.writeheader()
-        for name in sorted(totals):
-            writer.writerow({
-                "item_name": name,
-                "orders": counts[name],
-                "total_amount": round(totals[name], 2),
-            })
-
-    print(f"লেখা হলো: {clean}  ({len(records)}টা সারি + হেডার)")
-    print(f"লেখা হলো: {summary}  ({len(totals)}টা সারি + হেডার)")
-    print()
-
-    back = []
-    with open(clean, newline="", encoding="utf-8") as fh:
-        for rec in csv.DictReader(fh):
-            rec["amount"] = float(rec["amount"])
-            back.append(rec)
-
-    print(f"CSV থেকে ফেরত পড়লাম: {len(back)}টা record")
-    total = 0.0
-    for rec in back:
-        total = total + rec["amount"]
-    print(f"সব মিলিয়ে: {sales_tools.taka(total)}")
-    print()
-
-    return back
-
-
-
-
-# ========== লেভেল ৩ ==========
-def level_3(records, totals, counts, cancelled):
-    os.makedirs(OUTDIR, exist_ok=True)
-    path = os.path.join(OUTDIR, "report_week2.json")
-
-    by_date, date_counts = totals_by(records, "order_date")
-    by_item = {name: round(totals[name], 2) for name in sorted(totals)}
-    by_date = {d: round(by_date[d], 2) for d in sorted(by_date)}
-
-    best = max(totals, key=totals.get)
-    dates = sorted(by_date)
-
-    report = {
-        "company": "ThelaGari",
-        "week": f"{dates[0]} → {dates[-1]}",
-        "counted": len(records),
-        "cancelled": cancelled,
-        "grand_total": round(sum(totals.values()), 2),
-        "top_item": {
-            "item_name": best,
-            "orders": counts[best],
-            "total_amount": round(totals[best], 2),
-        },
-        "by_item": by_item,
-        "by_date": by_date,
-    }
-
-    with open(path, "w", encoding="utf-8") as fh:
-        json.dump(report, fh, ensure_ascii=False, indent=2)
-
-    print(f"লেখা হলো: {path}")
-
-    with open(path, encoding="utf-8") as fh:
-        back = json.load(fh)
-
-    print(type(back["grand_total"]))
-    print(back["top_item"]["item_name"])
-    print()
-
-
-def main():
-    records, totals, counts = level_1()
-    back = level_2(records, totals, counts)
-    cancelled = 18 - len(records)
-    level_3(records, totals, counts, cancelled)
+    return records, totals, counts, cancelled
 
 
 if __name__ == "__main__":
-    main()
+    level_1()
