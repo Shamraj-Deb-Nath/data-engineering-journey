@@ -28,3 +28,5 @@ Thumbs.db
 # editor
 .vscode/
 .idea/
+week-05/output/
+!week-05/sales_week3_dirty.csv
