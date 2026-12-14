@@ -1,0 +1,4 @@
+source: week-05/sales_week3_dirty.csv
+top: 5
+by: revenue
+group: item
